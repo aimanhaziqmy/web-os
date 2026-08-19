@@ -62,3 +62,9 @@
 - [x] Enhanced `_downloadFile` with base64 data URL decoding for binary file downloads
 - [x] Added file type detection helpers: `_isImage()`, `_isPDF()`, `_isHTML()`, `_isText()` for smart routing
 - [x] Expanded `_fileIcon()` with 50+ file type icons
+
+## Browser & System Monitor Features
+- [x] Resource Monitor app — real-time CPU usage, RAM/swap bars, disk usage with per-mount details, live-updating history chart (canvas)
+- [x] Browser app — iframe-based web browser with URL bar, back/forward/reload/home buttons, status bar, cross-origin load handling
+- [x] Backend `/api/system/stats` endpoint — Rust sysinfo crate fetching CPU %, core count, RAM/swap MB, disk sizes, uptime
+- [x] Glassmorphism styling for both browser and resource monitor apps matching existing design language

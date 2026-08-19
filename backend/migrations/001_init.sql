@@ -55,3 +55,5 @@ INSERT INTO apps (name, icon, description) VALUES ('terminal', '⌨️', 'Comman
 INSERT INTO apps (name, icon, description) VALUES ('settings', '⚙️', 'System settings');
 INSERT INTO apps (name, icon, description) VALUES ('notepad', '📝', 'Text editor');
 INSERT INTO apps (name, icon, description) VALUES ('image-viewer', '🖼️', 'View images');
+INSERT INTO apps (name, icon, description) VALUES ('browser', '🌐', 'Web browser');
+INSERT INTO apps (name, icon, description) VALUES ('resource-monitor', '📊', 'System resource monitor');

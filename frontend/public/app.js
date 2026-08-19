@@ -64,6 +64,8 @@ class OS {
                 { name: 'notepad', icon: '📝', description: 'Text Editor' },
                 { name: 'settings', icon: '⚙️', description: 'System Settings' },
                 { name: 'image-viewer', icon: '🖼️', description: 'Image Viewer' },
+                { name: 'browser', icon: '🌐', description: 'Web Browser' },
+                { name: 'resource-monitor', icon: '📊', description: 'System Monitor' },
             ];
         }
         this._renderAppList();
@@ -613,6 +615,12 @@ class OS {
                 break;
             case 'minesweeper':
                 this._renderMinesweeper(content, windowId, options);
+                break;
+            case 'browser':
+                this._renderBrowser(content, windowId, options);
+                break;
+            case 'resource-monitor':
+                this._renderResourceMonitor(content, windowId, options);
                 break;
             default:
                 content.innerHTML = `<div class="image-viewer-placeholder"><span class="big-icon">${winData.icon}</span><p>${appType.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())} - Not implemented yet</p></div>`;
@@ -1829,6 +1837,358 @@ class OS {
         }
 
         contentEl.appendChild(viewer);
+    }
+
+    // ===== Browser App =====
+
+    _renderBrowser(contentEl, windowId, options = {}) {
+        const browserDiv = document.createElement('div');
+        browserDiv.className = 'browser-app';
+        browserDiv.innerHTML = `
+            <div class="browser-toolbar">
+                <button class="browser-btn browser-back" title="Back">◀</button>
+                <button class="browser-btn browser-fwd" title="Forward">▶</button>
+                <button class="browser-btn browser-reload" title="Reload">🔄</button>
+                <button class="browser-btn browser-home" title="Home">🏠</button>
+                <input type="text" class="browser-url" placeholder="Enter URL (e.g. https://example.com)" value="${options.url || 'https://www.google.com'}" spellcheck="false" autocomplete="off">
+                <button class="browser-btn browser-go" title="Go">→</button>
+            </div>
+            <div class="browser-frame-container">
+                <iframe class="browser-frame" sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-navigation allow-modals" src="${options.url || 'https://www.google.com'}"></iframe>
+            </div>
+            <div class="browser-statusbar">
+                <span class="browser-status-text">Ready</span>
+            </div>
+        `;
+
+        contentEl.appendChild(browserDiv);
+
+        const urlInput = browserDiv.querySelector('.browser-url');
+        const frame = browserDiv.querySelector('.browser-frame');
+        const statusText = browserDiv.querySelector('.browser-status-text');
+        let navigateCount = 0;
+        let maxRedirects = 10;
+
+        const navigate = (url) => {
+            if (!url) return;
+            // Ensure protocol
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+            }
+            urlInput.value = url;
+            statusText.textContent = 'Loading...';
+            frame.src = url;
+            navigateCount++;
+            if (navigateCount > maxRedirects) {
+                statusText.textContent = 'Error: Too many redirects';
+            }
+        };
+
+        // Go button
+        browserDiv.querySelector('.browser-go').addEventListener('click', () => {
+            navigate(urlInput.value.trim());
+        });
+
+        // Enter key on URL input
+        urlInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                navigate(urlInput.value.trim());
+            }
+        });
+
+        // Back button
+        browserDiv.querySelector('.browser-back').addEventListener('click', () => {
+            try { frame.contentWindow.history.back(); } catch(e) { statusText.textContent = 'Cannot navigate back (cross-origin)'; }
+        });
+
+        // Forward button
+        browserDiv.querySelector('.browser-fwd').addEventListener('click', () => {
+            try { frame.contentWindow.history.forward(); } catch(e) { statusText.textContent = 'Cannot navigate forward (cross-origin)'; }
+        });
+
+        // Reload button
+        browserDiv.querySelector('.browser-reload').addEventListener('click', () => {
+            try { frame.contentWindow.location.reload(); } catch(e) { frame.src = frame.src; }
+        });
+
+        // Home button
+        browserDiv.querySelector('.browser-home').addEventListener('click', () => {
+            navigate('https://www.google.com');
+        });
+
+        // Frame load events
+        frame.addEventListener('load', () => {
+            try {
+                statusText.textContent = frame.contentWindow.document?.title || frame.src;
+            } catch(e) {
+                statusText.textContent = frame.src || 'Loaded';
+            }
+        });
+
+        frame.addEventListener('error', () => {
+            statusText.textContent = 'Failed to load page';
+        });
+
+        // Focus URL bar on double-click
+        urlInput.addEventListener('dblclick', () => {
+            urlInput.select();
+        });
+    }
+
+    // ===== Resource Monitor App =====
+
+    _renderResourceMonitor(contentEl, windowId, options = {}) {
+        const monitorDiv = document.createElement('div');
+        monitorDiv.className = 'resource-monitor';
+        monitorDiv.innerHTML = `
+            <div class="monitor-header">
+                <span class="monitor-title">📊 System Resource Monitor</span>
+                <span class="monitor-uptime"></span>
+            </div>
+            <div class="monitor-grid">
+                <!-- CPU Card -->
+                <div class="monitor-card">
+                    <div class="card-header">
+                        <span class="card-icon">🔲</span>
+                        <span class="card-label">CPU</span>
+                        <span class="card-value card-cpu-value">0%</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="usage-bar-bg"><div class="usage-bar-fill usage-bar-cpu" style="width:0%"></div></div>
+                        <div class="card-details">
+                            <span class="detail-item">Cores: <strong class="cpu-cores">0</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RAM Card -->
+                <div class="monitor-card">
+                    <div class="card-header">
+                        <span class="card-icon">💾</span>
+                        <span class="card-label">Memory</span>
+                        <span class="card-value card-ram-value">0 MB</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="usage-bar-bg"><div class="usage-bar-fill usage-bar-ram" style="width:0%"></div></div>
+                        <div class="card-details">
+                            <span class="detail-item">Used: <strong class="ram-used">0 / 0</strong> MB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Swap Card -->
+                <div class="monitor-card">
+                    <div class="card-header">
+                        <span class="card-icon">🔄</span>
+                        <span class="card-label">Swap</span>
+                        <span class="card-value card-swap-value">0 MB</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="usage-bar-bg"><div class="usage-bar-fill usage-bar-swap" style="width:0%"></div></div>
+                        <div class="card-details">
+                            <span class="detail-item">Used: <strong class="swap-used">0 / 0</strong> MB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disk Card -->
+                <div class="monitor-card card-disk">
+                    <div class="card-header">
+                        <span class="card-icon">💿</span>
+                        <span class="card-label">Disk</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="disk-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Chart -->
+            <div class="monitor-chart-section">
+                <div class="chart-header">
+                    <span>CPU History</span>
+                    <span class="chart-values">
+                        <span class="chart-cpu-val" style="color:#4fc3f7">0%</span>
+                    </span>
+                </div>
+                <canvas id="resource-chart" height="120"></canvas>
+            </div>
+        `;
+
+        contentEl.appendChild(monitorDiv);
+
+        const cpuValue = monitorDiv.querySelector('.card-cpu-value');
+        const ramValue = monitorDiv.querySelector('.card-ram-value');
+        const swapValue = monitorDiv.querySelector('.card-swap-value');
+        const cpuCores = monitorDiv.querySelector('.cpu-cores');
+        const ramUsed = monitorDiv.querySelector('.ram-used');
+        const swapUsedEl = monitorDiv.querySelector('.swap-used');
+        const uptimeEl = monitorDiv.querySelector('.monitor-uptime');
+        const diskList = monitorDiv.querySelector('.disk-list');
+        const cpuBar = monitorDiv.querySelector('.usage-bar-cpu');
+        const ramBar = monitorDiv.querySelector('.usage-bar-ram');
+        const swapBar = monitorDiv.querySelector('.usage-bar-swap');
+        const chartCanvas = monitorDiv.querySelector('#resource-chart');
+        const chartCpuVal = monitorDiv.querySelector('.chart-cpu-val');
+        const ctx = chartCanvas.getContext('2d');
+
+        // Set chart canvas size
+        const resizeChart = () => {
+            const container = chartCanvas.parentElement;
+            chartCanvas.width = container.clientWidth;
+            chartCanvas.height = 120;
+        };
+        resizeChart();
+
+        // History data
+        const history = [];
+        const maxHistory = 60; // 60 seconds of data
+
+        // Format bytes
+        const formatMB = (mb) => {
+            if (mb >= 1024) return (mb / 1024).toFixed(1) + ' GB';
+            return mb + ' MB';
+        };
+
+        const formatUptime = (secs) => {
+            const h = Math.floor(secs / 3600);
+            const m = Math.floor((secs % 3600) / 60);
+            const s = secs % 60;
+            return `${h}h ${m}m ${s}s`;
+        };
+
+        // Draw chart
+        const drawChart = () => {
+            ctx.clearRect(0, 0, chartCanvas.width, chartCanvas.height);
+
+            if (history.length < 2) {
+                ctx.fillStyle = 'var(--text-dim)';
+                ctx.font = '13px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.fillText('Collecting data...', chartCanvas.width / 2, chartCanvas.height / 2);
+                return;
+            }
+
+            const w = chartCanvas.width;
+            const h = chartCanvas.height;
+            const padding = 10;
+            const chartW = w - padding * 2;
+            const chartH = h - padding * 2;
+
+            // Grid lines
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (chartH / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(w - padding, y);
+                ctx.stroke();
+            }
+
+            // Draw CPU line
+            ctx.strokeStyle = '#4fc3f7';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            history.forEach((val, i) => {
+                const x = padding + (chartW / (maxHistory - 1)) * i;
+                const y = padding + chartH - (val / 100) * chartH;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Fill gradient under line
+            const lastX = padding + (chartW / (maxHistory - 1)) * (history.length - 1);
+            ctx.lineTo(lastX, padding + chartH);
+            ctx.lineTo(padding, padding + chartH);
+            ctx.closePath();
+            const gradient = ctx.createLinearGradient(0, padding, 0, padding + chartH);
+            gradient.addColorStop(0, 'rgba(79, 195, 247, 0.3)');
+            gradient.addColorStop(1, 'rgba(79, 195, 247, 0.02)');
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            // Draw 0% and 100% labels
+            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+            ctx.font = '10px Segoe UI';
+            ctx.textAlign = 'left';
+            ctx.fillText('100%', w - padding + 2, padding + 4);
+            ctx.fillText('0%', w - padding + 2, h - padding);
+        };
+
+        // Fetch stats
+        let startTime = Date.now();
+        const fetchStats = async () => {
+            try {
+                const res = await fetch('/api/system/stats');
+                if (!res.ok) throw new Error('Failed');
+                const stats = await res.json();
+
+                // Update CPU
+                cpuValue.textContent = stats.cpu_usage.toFixed(1) + '%';
+                cpuValue.style.color = stats.cpu_usage > 80 ? '#ff6b6b' : stats.cpu_usage > 60 ? '#ffa726' : '#4fc3f7';
+                cpuBar.style.width = Math.min(stats.cpu_usage, 100) + '%';
+                cpuCores.textContent = stats.cpu_cores;
+
+                // Update RAM
+                ramValue.textContent = formatMB(stats.ram_used_mb) + ' / ' + formatMB(stats.ram_total_mb);
+                ramBar.style.width = Math.min(stats.ram_percent, 100) + '%';
+                ramUsed.textContent = formatMB(stats.ram_used_mb) + ' / ' + formatMB(stats.ram_total_mb);
+                ramBar.style.background = stats.ram_percent > 80 ? 'linear-gradient(90deg, #ff6b6b, #ff8e53)' : stats.ram_percent > 60 ? 'linear-gradient(90deg, #ffa726, #ffca28)' : 'linear-gradient(90deg, #4fc3f7, #29b6f6)';
+
+                // Update Swap
+                swapValue.textContent = formatMB(stats.swap_used_mb) + ' / ' + formatMB(stats.swap_total_mb);
+                const swapPct = stats.swap_total_mb > 0 ? (stats.swap_used_mb / stats.swap_total_mb * 100) : 0;
+                swapBar.style.width = swapPct + '%';
+
+                // Update Uptime
+                uptimeEl.textContent = 'Uptime: ' + formatUptime(stats.uptime_secs);
+
+                // Update Disks
+                diskList.innerHTML = '';
+                stats.disks.forEach(d => {
+                    const diskEl = document.createElement('div');
+                    diskEl.className = 'disk-item';
+                    const diskColor = d.usage_percent > 80 ? '#ff6b6b' : d.usage_percent > 60 ? '#ffa726' : '#4fc3f7';
+                    diskEl.innerHTML = `
+                        <div class="disk-info">
+                            <span class="disk-name">${d.mount_point}</span>
+                            <span class="disk-size">${d.total_space_mb} MB</span>
+                        </div>
+                        <div class="usage-bar-bg"><div class="usage-bar-fill usage-bar-disk" style="width:${d.usage_percent}%;background:${diskColor}"></div></div>
+                        <div class="disk-detail">${d.usage_percent.toFixed(1)}% used · ${d.available_space_mb} MB free</div>
+                    `;
+                    diskList.appendChild(diskEl);
+                });
+
+                // Chart history
+                history.push(stats.cpu_usage);
+                if (history.length > maxHistory) history.shift();
+                chartCpuVal.textContent = stats.cpu_usage.toFixed(1) + '%';
+                drawChart();
+            } catch(e) {
+                statusText.textContent = 'Failed to fetch stats';
+            }
+        };
+
+        // Add a status element to the monitor
+        let statusText = monitorDiv.querySelector('.browser-status-text');
+
+        // Initial fetch and then every 1 second
+        fetchStats();
+        const interval = setInterval(fetchStats, 1000);
+
+        // Clean up on window close
+        const observer = new MutationObserver(() => {
+            if (!monitorDiv.parentElement) {
+                clearInterval(interval);
+                observer.disconnect();
+            }
+        });
+        observer.observe(monitorDiv.parentElement || document.body, { childList: true, subtree: true });
     }
 
     // ===== Minesweeper =====

@@ -2,7 +2,8 @@ mod db;
 mod models;
 mod routes;
 
-use axum::routing::{get, post};
+use axum::routing::get;
+use axum::routing::post;
 use axum::{Router, Json};
 use tower_http::trace::TraceLayer;
 use tracing::info;
@@ -38,6 +39,7 @@ async fn main() {
         .route("/api/apps/list", get(routes::apps::list))
         .route("/api/apps/open", post(routes::apps::open))
         .route("/api/apps/register", post(routes::apps::register))
+        .route("/api/system/stats", get(routes::system::get_stats))
         .with_state(db::AppState { pool });
 
     let app = app.layer(TraceLayer::new_for_http());
