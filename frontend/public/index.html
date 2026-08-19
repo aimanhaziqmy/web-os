@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
+    <title>Web OS</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div id="desktop">
+        <div id="desktop-icons" class="icon-grid"></div>
+
+        <div id="windows-container"></div>
+
+        <div id="start-menu" class="hidden">
+            <div class="start-menu-header">
+                <span class="start-menu-title">🔷 Web OS</span>
+                <button id="start-menu-close" class="close-btn">×</button>
+            </div>
+            <div class="app-list" id="app-list"></div>
+            <div class="start-menu-footer">
+                <button id="power-btn" class="power-btn">⏻ Power</button>
+            </div>
+        </div>
+
+        <div id="tray-context" class="tray-context hidden">
+            <button class="tray-item" id="tray-settings">⚙️ Settings</button>
+            <div class="tray-separator"></div>
+            <button class="tray-item" id="tray-lock">🔒 Lock</button>
+        </div>
+    </div>
+
+    <div id="taskbar">
+        <div id="start-menu-trigger" class="taskbar-item start-btn">
+            <span>🔷</span>
+        </div>
+
+        <div id="taskbar-apps" class="taskbar-apps"></div>
+
+        <div class="taskbar-right">
+            <div id="tray-icon" class="taskbar-item tray-btn">
+                <span id="tray-time"></span>
+            </div>
+            <div id="start-screen" class="taskbar-item">
+                <span>■</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="context-menu" class="hidden">
+        <div class="context-item" data-action="refresh">🔄 Refresh</div>
+        <div class="context-separator"></div>
+        <div class="context-item" data-action="open-terminal">⌨️ Open Terminal</div>
+        <div class="context-item" data-action="open-settings">⚙️ Open Settings</div>
+        <div class="context-separator"></div>
+        <div class="context-item" data-action="change-bg">🎨 Change Background</div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
